@@ -42,11 +42,12 @@ def train():
 
         obs = next_obs
 
+        losses = None
         if step >= cfg.warmup_steps and buffer.ready(cfg.batch_size):
             for _ in range(cfg.updates_per_step):
                 losses = agent.update(buffer)
 
-            if step % 10 == 0:
+            if step % 10 == 0 and losses is not None:
                 logger.log({
                     "loss/q1": losses["q1_loss"],
                     "loss/q2": losses["q2_loss"],
