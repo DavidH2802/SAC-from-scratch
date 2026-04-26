@@ -59,8 +59,10 @@ class QNetwork(nn.Module):
 
         self.net = nn.Sequential(
             nn.Linear(obs_dim + act_dim, 256),
+            nn.LayerNorm(256),
             nn.ReLU(),
             nn.Linear(256, 256),
+            nn.LayerNorm(256),
             nn.ReLU(),
             nn.Linear(256, 1),
         )

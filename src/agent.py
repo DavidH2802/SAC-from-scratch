@@ -54,8 +54,8 @@ class SACAgent:
 
         q1_val = self.q1(obs, action)
         q2_val = self.q2(obs, action)
-        q1_loss = F.mse_loss(q1_val, target_q)
-        q2_loss = F.mse_loss(q2_val, target_q)
+        q1_loss = F.smooth_l1_loss(q1_val, target_q)
+        q2_loss = F.smooth_l1_loss(q2_val, target_q)
 
         self.q1_optimizer.zero_grad()
         q1_loss.backward()

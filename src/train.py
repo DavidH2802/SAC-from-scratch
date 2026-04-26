@@ -38,8 +38,7 @@ def train():
 
         next_obs, reward, done, info = env.step(action)
         next_obs_norm = obs_rms.normalize(next_obs)
-        reward_scaled = reward * 0.01
-        buffer.add(obs_norm, action, reward_scaled, next_obs_norm, done)
+        buffer.add(obs_norm, action, reward, next_obs_norm, done)
 
         obs = next_obs
 
