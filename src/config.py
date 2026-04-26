@@ -8,7 +8,7 @@ class SACConfig:
 
     # sac
     lr_actor: float = 3e-4
-    lr_critic: float = 3e-4
+    lr_critic: float = 1e-4
     lr_alpha: float = 3e-4
     gamma: float = 0.99
     tau: float = 0.005

@@ -1,6 +1,7 @@
 import copy
 import torch
 import torch.nn.functional as F
+import math
 from model import Actor, QNetwork
 
 
@@ -9,28 +10,26 @@ class SACAgent:
         self.cfg = cfg
         self.device = cfg.device
 
-        # networks
         self.actor = Actor(obs_dim, act_dim).to(self.device)
         self.q1 = QNetwork(obs_dim, act_dim).to(self.device)
         self.q2 = QNetwork(obs_dim, act_dim).to(self.device)
         self.q1_target = copy.deepcopy(self.q1)
         self.q2_target = copy.deepcopy(self.q2)
 
-        # freeze targets — no gradients
+        # freeze targets
         for p in self.q1_target.parameters():
             p.requires_grad = False
         for p in self.q2_target.parameters():
             p.requires_grad = False
 
-        # optimizers
         self.actor_optimizer = torch.optim.Adam(self.actor.parameters(), lr=cfg.lr_actor)
         self.q1_optimizer = torch.optim.Adam(self.q1.parameters(), lr=cfg.lr_critic)
         self.q2_optimizer = torch.optim.Adam(self.q2.parameters(), lr=cfg.lr_critic)
 
-        # automatic entropy tuning
-        self.target_entropy = -act_dim  # heuristic: -dim(A)
+        # entropy tuning
+        self.target_entropy = -act_dim
         self.log_alpha = torch.tensor(
-            [cfg.init_alpha], dtype=torch.float32, device=self.device, requires_grad=True
+            [math.log(cfg.init_alpha)], dtype=torch.float32, device=self.device, requires_grad=True
         )
         self.alpha_optimizer = torch.optim.Adam([self.log_alpha], lr=cfg.lr_alpha)
 
@@ -40,15 +39,12 @@ class SACAgent:
 
     @torch.no_grad()
     def act(self, obs):
-        """Select action for env interaction — no gradients."""
         action, _ = self.actor.get_action(obs)
         return action
 
     def update(self, buffer):
-        """One full SAC update: Q-networks, policy, alpha, target networks."""
         obs, action, reward, next_obs, done = buffer.sample(self.cfg.batch_size)
 
-        # --- Q-network update ---
         with torch.no_grad():
             next_action, next_log_prob = self.actor.get_action(next_obs)
             q1_target_val = self.q1_target(next_obs, next_action)
@@ -63,13 +59,14 @@ class SACAgent:
 
         self.q1_optimizer.zero_grad()
         q1_loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.q1.parameters(), 1.0)
         self.q1_optimizer.step()
 
         self.q2_optimizer.zero_grad()
         q2_loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.q2.parameters(), 1.0)
         self.q2_optimizer.step()
 
-        # --- Policy update ---
         new_action, log_prob = self.actor.get_action(obs)
         q1_new = self.q1(obs, new_action)
         q2_new = self.q2(obs, new_action)
@@ -79,6 +76,7 @@ class SACAgent:
 
         self.actor_optimizer.zero_grad()
         actor_loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.actor.parameters(), 1.0)
         self.actor_optimizer.step()
 
         alpha_loss = -(self.log_alpha * (log_prob.detach() + self.target_entropy)).mean()
