@@ -16,7 +16,7 @@ class SACConfig:
     batch_size: int = 4096
     buffer_capacity: int = 5_000_000
     warmup_steps: int = 50
-    updates_per_step: int = 1
+    updates_per_step: int = 8
 
     # misc
     max_steps: int = 15000
