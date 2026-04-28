@@ -1,0 +1,6 @@
+*.pt
+events.*
+runs
+models
+videos
+*.mp4

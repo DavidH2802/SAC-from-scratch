@@ -19,6 +19,8 @@ from utils.normalization import RunningMeanStd
 def train():
     cfg = SACConfig()
 
+    os.makedirs("models", exist_ok=True)
+
     env = IsaacLabEnv(cfg)
     agent = SACAgent(env.obs_dim, env.act_dim, cfg)
     buffer = ReplayBuffer(env.obs_dim, env.act_dim, cfg.buffer_capacity, cfg.num_envs, cfg.device)
@@ -77,13 +79,13 @@ def train():
                 "obs_rms_mean": obs_rms.mean,
                 "obs_rms_var": obs_rms.var,
                 "step": step,
-            }, f"checkpoint_{step + 1}.pt")
+            }, f"models/checkpoint_{step + 1}.pt")
 
     torch.save({
         "actor": agent.actor.state_dict(),
         "obs_rms_mean": obs_rms.mean,
         "obs_rms_var": obs_rms.var,
-    }, "final_policy.pt")
+    }, "models/final_policy.pt")
 
     logger.close()
     env.close()
@@ -92,4 +94,20 @@ def train():
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--auto-stop", action="store_true")
+    args = parser.parse_args()
+    
     train()
+    
+    if args.auto_stop:
+        api_key = os.environ.get("VAST_API_KEY")
+        instance_id = os.environ.get("VAST_INSTANCE_ID")
+        if api_key and instance_id:
+            from vastai import VastAI
+            vast = VastAI(api_key=api_key)
+            vast.stop_instance(id=int(instance_id))
+            print("Instance stopped.")
+        else:
+            print("VAST_API_KEY or VAST_INSTANCE_ID not set, skipping auto-stop.")

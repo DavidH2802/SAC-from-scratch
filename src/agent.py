@@ -27,7 +27,7 @@ class SACAgent:
         self.q2_optimizer = torch.optim.Adam(self.q2.parameters(), lr=cfg.lr_critic)
 
         # entropy tuning
-        self.target_entropy = -act_dim
+        self.target_entropy = -0.5 * act_dim
         self.log_alpha = torch.tensor(
             [math.log(cfg.init_alpha)], dtype=torch.float32, device=self.device, requires_grad=True
         )

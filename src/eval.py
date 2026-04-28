@@ -36,7 +36,7 @@ def eval():
     obs_dim = obs.shape[-1]
     act_dim = env.action_space.shape[-1]
 
-    checkpoint = torch.load("final_policy.pt", map_location=cfg.device, weights_only=True)
+    checkpoint = torch.load("models/final_policy.pt", map_location=cfg.device, weights_only=True)
 
     actor = Actor(obs_dim, act_dim).to(cfg.device)
     actor.load_state_dict(checkpoint["actor"])

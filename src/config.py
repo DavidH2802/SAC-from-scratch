@@ -19,5 +19,5 @@ class SACConfig:
     updates_per_step: int = 8
 
     # misc
-    max_steps: int = 15000
+    max_steps: int = 50000
     device: str = "cuda"
