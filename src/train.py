@@ -16,7 +16,7 @@ from utils.logger import Logger
 from utils.normalization import RunningMeanStd
 
 
-def train():
+def train(args):
     cfg = SACConfig()
 
     os.makedirs("models", exist_ok=True)
@@ -89,8 +89,21 @@ def train():
 
     logger.close()
     env.close()
-    simulation_app.close()
     print("done")
+
+    if args.auto_stop:
+        try:
+            from vastai import VastAI
+            container_id = os.environ.get("CONTAINER_ID")
+            print(f"Auto-stop: container_id={container_id}")
+            if container_id:
+                vast = VastAI()
+                vast.stop_instance(id=int(container_id))
+                print("Instance stopped.")
+        except Exception as e:
+            print(f"Auto-stop failed: {e}")
+
+    simulation_app.close()
 
 
 if __name__ == "__main__":
@@ -99,15 +112,4 @@ if __name__ == "__main__":
     parser.add_argument("--auto-stop", action="store_true")
     args = parser.parse_args()
     
-    train()
-    
-    if args.auto_stop:
-        api_key = os.environ.get("VAST_API_KEY")
-        instance_id = os.environ.get("VAST_INSTANCE_ID")
-        if api_key and instance_id:
-            from vastai import VastAI
-            vast = VastAI(api_key=api_key)
-            vast.stop_instance(id=int(instance_id))
-            print("Instance stopped.")
-        else:
-            print("VAST_API_KEY or VAST_INSTANCE_ID not set, skipping auto-stop.")
+    train(args)
