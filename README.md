@@ -26,7 +26,11 @@ Trained on `Isaac-Ant-Direct-v0` with 4096 parallel environments on an RTX 4070 
   <img src="readme_assets/loss_q2.png" alt="Q2 Loss" width="700"/>
 </p>
 
-Q-network losses converge smoothly to near zero, demonstrating stable value estimation. LayerNorm in the Q-networks and Huber loss were critical for preventing Q-value explosion — a common failure mode for SAC on high-dimensional tasks.
+Q-network losses rise gradually as the policy improves and explores new states, 
+creating more varied Q-targets for the critic to fit. This is expected behavior — 
+the critic is being challenged by an increasingly capable policy. LayerNorm in 
+the Q-networks and Huber loss were critical for keeping this growth bounded and 
+preventing Q-value explosion.
 
 ### Actor Loss
 
