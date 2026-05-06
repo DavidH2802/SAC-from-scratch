@@ -1,6 +1,6 @@
 # SAC from Scratch in PyTorch with Isaac Lab
 
-[![Model on HuggingFace](https://img.shields.io/badge/🤗%20Model-SAC--Ant-yellow)](https://huggingface.co/DavidH2802/SAC-from-scratch)
+[![Model on HuggingFace](https://img.shields.io/badge/🤗%20Model-SAC--from--scratch-yellow)](https://huggingface.co/DavidH2802/SAC-from-scratch)
 
 A minimal, from-scratch implementation of Soft Actor-Critic (SAC) in PyTorch, trained on GPU-parallel environments using NVIDIA Isaac Lab. The agent runs thousands of environment instances simultaneously on a single GPU, with a fully on-device replay buffer for zero CPU-GPU transfer overhead.
 
