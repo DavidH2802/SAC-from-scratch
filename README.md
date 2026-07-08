@@ -239,9 +239,7 @@ Trained and evaluated on:
 - **GPU:** NVIDIA RTX 4070 SUPER (12 GB VRAM)
 - **CPU:** Intel Xeon E5-2686 v4
 - **Cloud:** vast.ai
-
-Minimum requirements: any NVIDIA GPU with 12+ GB VRAM, Linux, CUDA 12+.
-
+  
 ## References
 
 - [Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor](https://arxiv.org/abs/1801.01290) — Haarnoja et al., 2018
